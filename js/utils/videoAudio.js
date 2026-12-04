@@ -2,7 +2,8 @@
 //  - MP3 파일 / MP3 주소: 파일을 직접 디코딩해서 조용히(스피커로 내보내지 않고) 녹음용 소리 트랙을 만든다.
 //  - YouTube: 브라우저 보안상 사이트가 소리를 직접 꺼낼 수 없어서,
 //    "탭 공유"(getDisplayMedia)로 이 탭에서 나는 소리를 녹음한다. 공유 창에서 '탭 오디오 공유'를 켜야 한다.
-// 결과: { track, start(), stop(), note } 또는 null(소리 없이 저장)
+// mode: 초(숫자) 또는 'full'(곡 전체)
+// 결과: { track, seconds(실제 녹음 길이), start(), stop() } 또는 null(소리 없이 저장)
 import { parseSource } from '../player/sources.js';
 import { resolveMedia } from '../store/mediaStore.js';
 import { player } from '../player/playerStore.js';
@@ -17,7 +18,7 @@ function startOffset(album, duration, length) {
   return t;
 }
 
-async function fileAudio(album, src, length) {
+async function fileAudio(album, src, mode) {
   const url = src.ref ? await resolveMedia(src.ref) : src.url;
   if (!url) throw new Error('음악 파일을 찾을 수 없어요.');
   let data;
@@ -35,12 +36,14 @@ async function fileAudio(album, src, length) {
   const dest = ctx.createMediaStreamDestination();
   const gain = ctx.createGain();
   gain.connect(dest);
-  const offset = startOffset(album, buffer.duration, length);
+  const full = mode === 'full';
+  const length = full ? buffer.duration : Math.min(mode, buffer.duration);
+  const offset = full ? 0 : startOffset(album, buffer.duration, length);
   let node = null;
 
   return {
     track: dest.stream.getAudioTracks()[0],
-    note: '',
+    seconds: length,
     start() {
       node = ctx.createBufferSource();
       node.buffer = buffer;
@@ -71,7 +74,13 @@ function waitPlaying() {
   });
 }
 
-async function tabAudio(album) {
+// 곡 길이를 알게 될 때까지 잠깐 기다린다 (최대 4초)
+async function waitDuration() {
+  for (let i = 0; i < 40 && !(player.state.duration > 0); i++) await new Promise(r => setTimeout(r, 100));
+  return player.state.duration || 0;
+}
+
+async function tabAudio(album, mode) {
   if (!navigator.mediaDevices?.getDisplayMedia) {
     throw new Error('이 브라우저는 탭 소리 녹음을 지원하지 않아요. 크롬이나 엣지에서 시도해 주세요.');
   }
@@ -98,7 +107,15 @@ async function tabAudio(album) {
     track.stop();
     throw new Error('노래를 재생하지 못해서 소리 없이 저장했어요.');
   }
-  return { track, note: '', start() {}, stop() { track.stop(); } };
+  // 곡 전체면 처음부터, 정해진 길이면 남은 시간이 모자랄 때 앞으로 당긴다
+  const duration = await waitDuration();
+  let seconds = mode === 'full' ? duration || 30 : mode;
+  if (mode === 'full') player.seek(0);
+  else if (duration) {
+    seconds = Math.min(seconds, duration);
+    if (player.state.time + seconds > duration) player.seek(Math.max(0, duration - seconds));
+  }
+  return { track, seconds, start() {}, stop() { track.stop(); } };
 }
 
 // 앨범 노래의 종류를 알려 준다: 'file' | 'youtube' | null
@@ -109,9 +126,15 @@ export function audioKind(album) {
   return null;
 }
 
-export async function prepareVideoAudio(album, length) {
+// 소리 없이 저장할 때 '곡 전체' 길이: 듣고 있던 곡이면 그 길이, 모르면 null
+export function knownDuration(album) {
+  const s = player.state;
+  return s.album?.id === album.id && s.duration > 0 ? s.duration : null;
+}
+
+export async function prepareVideoAudio(album, mode) {
   const src = parseSource(album.tracks?.[0]?.musicUrl);
-  if (src.kind === 'audio') return fileAudio(album, src, length);
-  if (src.kind === 'youtube') return tabAudio(album);
+  if (src.kind === 'audio') return fileAudio(album, src, mode);
+  if (src.kind === 'youtube') return tabAudio(album, mode);
   return null;
 }

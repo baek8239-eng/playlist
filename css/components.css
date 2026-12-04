@@ -381,6 +381,9 @@ button.stage:hover .stage__hint, button.stage:focus-visible .stage__hint { opaci
 .modal__title { font-family: var(--font-serif); font-size: 17px; font-weight: 500; line-height: 1.5; }
 .modal__text { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.7; }
 .modal__actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 24px; }
+.modal__choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 20px; }
+.modal__choices + .modal__actions { margin-top: 14px; }
+.modal__choice { justify-content: center; border: 1px solid var(--line); }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 

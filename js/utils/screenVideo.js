@@ -1,7 +1,7 @@
 // 앨범 화면(커버 배경 + 반쯤 걸친 유리 CD)을 영상 파일로 만든다.
 // 화면에 보이는 모습을 캔버스에 다시 그려서 MediaRecorder로 녹화한다.
 //  - 비율은 기기와 상관없이 항상 화면과 같은 1.42 : 1 (1420 × 1000)
-//  - CD가 정확히 두 바퀴 돌고 끝나서, 반복 재생해도 이어진다
+//  - 길이는 고를 수 있고, CD가 정확히 몇 바퀴 돌고 끝나서 반복 재생해도 이어진다
 //  - 소리: audio(videoAudio.js 가 만든 소리 트랙)를 주면 함께 녹음한다
 import { resolveMediaWithType } from '../store/mediaStore.js';
 import { clampDiscX, slideDir, fadeStops } from './discLayout.js';
@@ -10,9 +10,9 @@ export const VIDEO_W = 1420;
 export const VIDEO_H = 1000;
 const FPS = 30;
 const TURN_SEC = 5.5;          // 화면의 CD 회전 속도와 같게
-const TURNS = 2;
-const TOTAL = Math.round(TURN_SEC * TURNS * FPS);
-export const VIDEO_SECONDS = TURN_SEC * TURNS;
+let TURNS = 2;
+let TOTAL = Math.round(TURN_SEC * TURNS * FPS);
+export const VIDEO_SECONDS = 11;
 
 // 화면 CSS와 같은 배치 (--dh: 0.9). CD 가로 위치는 앨범의 discX, 재생 중처럼 안쪽으로 10% 빠져나온 모습
 const D = VIDEO_H * 0.9;
@@ -226,10 +226,14 @@ function paintFrame(ctx, k, layers, discSrc, colors) {
 // album: 앨범 데이터, colors: { disc1, disc2, tone } (화면의 CSS 변수 값)
 // audio: { track, start(), stop() } | null  — 있으면 소리도 함께 녹음
 // onProgress(0~1) 로 진행률을 알려 준다. 결과: { blob, ext }
-export async function recordScreenVideo({ album, colors, audio = null, onProgress }) {
+export async function recordScreenVideo({ album, colors, seconds = VIDEO_SECONDS, audio = null, onProgress }) {
   const type = pickType(!!audio);
   if (!type) throw new Error('이 브라우저는 영상 저장을 지원하지 않아요. 크롬이나 엣지에서 시도해 주세요.');
 
+  // 길이에 맞춰 바퀴 수를 정하고, 회전 속도를 아주 조금 조정해 딱 맞게 끝낸다
+  seconds = Math.max(1, seconds);
+  TURNS = Math.max(1, Math.round(seconds / TURN_SEC));
+  TOTAL = Math.max(1, Math.round(seconds * FPS));
   DISC_X = clampDiscX(album.discX);
   CX = DISC_X * VIDEO_W + slideDir(DISC_X) * D * 0.1;
 
@@ -246,7 +250,7 @@ export async function recordScreenVideo({ album, colors, audio = null, onProgres
   const stream = out.captureStream(0);
   const track = stream.getVideoTracks()[0];
   if (audio?.track) stream.addTrack(audio.track);
-  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 192_000 });
+  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: seconds <= 15 ? 8_000_000 : seconds <= 60 ? 5_000_000 : 3_500_000, audioBitsPerSecond: 192_000 });
   const chunks = [];
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   const done = new Promise(res => { rec.onstop = res; });
