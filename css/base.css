@@ -1,0 +1,147 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+}
+/* 커버 색이 번진 듯한 배경 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -15vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 32vmax at 16% 20%, var(--bg-1), transparent 70%),
+    radial-gradient(36vmax 30vmax at 86% 16%, var(--bg-2), transparent 70%),
+    radial-gradient(44vmax 34vmax at 62% 92%, var(--bg-3), transparent 72%);
+  filter: blur(30px);
+  animation: drift 38s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate3d(2.5vmax, -2vmax, 0) rotate(5deg) scale(1.04); } }
+/* 아주 옅은 필름 결 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img { max-width: 100%; display: block; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+[hidden] { display: none !important; }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 400;
+  background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px; text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.container { width: min(1120px, 100% - 56px); margin-inline: auto; }
+#yt-host { position: fixed; left: -10000px; top: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; overflow: hidden; }
+#view { display: block; padding-bottom: 96px; min-height: 60vh; }
+body.has-mini #view { padding-bottom: calc(var(--mini-h) + 96px); }
+
+.eyebrow {
+  font-family: var(--font-latin);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+.loading { padding: 120px 0; text-align: center; color: var(--ink-3); font-family: var(--font-latin); font-size: 28px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink);
+  font-size: 14px; font-weight: 500; letter-spacing: 0.01em;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: transform 0.2s var(--ease), background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.85); border-color: var(--line-2); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn--primary { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 12px 26px -14px var(--glow); }
+.btn--primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); border-color: transparent; }
+.btn--ghost { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn--ghost:hover { background: rgba(255, 255, 255, 0.55); }
+.btn--danger-solid { background: var(--danger); color: #fff; border-color: transparent; }
+.btn--danger-solid:hover { background: #8A3A4B; }
+.btn--sm { height: 36px; padding: 0 15px; font-size: 13px; gap: 6px; }
+
+.icon { display: inline-flex; }
+.icon svg { display: block; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 13px; }
+.text-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: none; border: 0; padding: 4px 2px; cursor: pointer;
+  font-size: 13px; color: var(--ink-3); text-decoration: none;
+  transition: color 0.2s;
+}
+.text-btn:hover { color: var(--ink); }
+.text-btn--danger:hover { color: var(--danger); }
+
+/* ---------- Fields (밑줄형) ---------- */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field__label { font-size: 12.5px; color: var(--ink-2); }
+.field__req { color: var(--danger); }
+.field__opt { font-size: 11.5px; color: var(--ink-3); margin-left: 4px; }
+.field input:not([type=file]), .field textarea {
+  width: 100%;
+  padding: 10px 2px;
+  font-family: var(--font-serif);
+  font-size: 17px; line-height: 1.55;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  border-radius: 0;
+  transition: border-color 0.2s;
+}
+.field textarea {
+  resize: vertical; min-height: 96px;
+  padding: 12px 14px; font-size: 15px; line-height: 1.8;
+  border: 1px solid var(--line-2); border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.35);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--ink-3); font-weight: 300; }
+.field input:focus, .field textarea:focus { border-color: var(--accent); }
+.field input:disabled { color: var(--ink-3); cursor: not-allowed; }
+.field.has-error input, .field.has-error textarea { border-color: var(--danger); }
+.field__hint { font-size: 12px; color: var(--ink-3); }
+.field__error { font-size: 12.5px; color: var(--danger); }
+.field__error:empty { display: none; }
+.input-row { display: flex; gap: 10px; align-items: flex-end; }
+.input-row input { flex: 1; min-width: 0; }
+.input-row .btn { flex: none; margin-bottom: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  body::before { animation: none; }
+}

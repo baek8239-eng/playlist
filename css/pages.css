@@ -1,0 +1,56 @@
+/* ================= Home ================= */
+.intro { padding: 88px 0 96px; text-align: center; display: grid; justify-items: center; }
+.intro__copy {
+  font-family: var(--font-latin); font-style: italic; font-weight: 300;
+  font-size: clamp(42px, 6vw, 78px); line-height: 1.05; letter-spacing: -0.01em;
+  max-width: 12em;
+}
+.intro__sub { margin: 22px 0 36px; font-family: var(--font-serif); font-size: 15px; font-weight: 300; color: var(--ink-2); }
+
+/* ================= Album ================= */
+.back-link {
+  display: inline-flex; align-items: center; gap: 4px; margin: 20px 0 40px;
+  font-family: var(--font-latin); font-style: italic; font-size: 17px;
+  color: var(--ink-2); text-decoration: none;
+}
+.back-link:hover { color: var(--ink); }
+.album-note {
+  max-width: 440px; margin: 64px auto 0; text-align: center;
+  font-family: var(--font-serif); font-size: 15px; font-weight: 300; line-height: 2; color: var(--ink-2);
+  white-space: pre-line;
+}
+.album-tools { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 56px; color: var(--ink-3); font-size: 13px; }
+
+/* ================= Editor ================= */
+.editor { padding-top: 32px; }
+.editor__head { margin-bottom: 48px; }
+.editor__title { margin-top: 6px; font-family: var(--font-serif); font-size: clamp(26px, 3vw, 34px); font-weight: 500; letter-spacing: -0.02em; }
+.editor__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 72px; align-items: start; }
+.editor__visual { position: sticky; top: 32px; }
+.editor__fields { display: grid; gap: 40px; }
+.editor__group { display: grid; gap: 20px; }
+.editor__legend {
+  width: 100%; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line);
+  font-family: var(--font-latin); font-style: italic; font-size: 21px; color: var(--ink-2);
+}
+.editor__row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.editor__actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; }
+
+/* ================= Responsive ================= */
+@media (max-width: 900px) {
+  .editor__grid { grid-template-columns: 1fr; gap: 48px; }
+  .editor__visual { position: static; max-width: 520px; }
+}
+@media (max-width: 640px) {
+  .container { width: calc(100% - 36px); }
+  .site-header { padding-top: 20px; }
+  .intro { padding: 56px 0 64px; }
+  .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 20px; }
+  .album-card__title { font-size: 15px; }
+  .back-link { margin-bottom: 28px; }
+  /* 화면 비율(1.42:1)은 모바일에서도 그대로. 재생 바만 화면 크기에 맞춰 줄인다 */
+  .deck { width: 236px; transform: translateX(-50%) scale(0.62); transform-origin: center bottom; bottom: 6px; }
+  .editor__row { grid-template-columns: 1fr; }
+  .input-row { flex-wrap: wrap; }
+  .mini__visual { width: 60px; }
+}

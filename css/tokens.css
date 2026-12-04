@@ -1,0 +1,48 @@
+/* DEAR, MUSIC — 디자인 토큰
+   서정적인 분위기: 커버 이미지에서 뽑은 색이 배경과 CD에 은은하게 번진다.
+   아래 색 변수들은 theme.js 가 앨범마다 바꾸며, @property 로 등록해 부드럽게 전환된다. */
+@property --bg-base { syntax: '<color>'; inherits: true; initial-value: #F2F5F8; }
+@property --bg-1    { syntax: '<color>'; inherits: true; initial-value: #DCE5EF; }
+@property --bg-2    { syntax: '<color>'; inherits: true; initial-value: #E8E5E0; }
+@property --bg-3    { syntax: '<color>'; inherits: true; initial-value: #D6D4E2; }
+@property --accent  { syntax: '<color>'; inherits: true; initial-value: #4C6584; }
+@property --ink     { syntax: '<color>'; inherits: true; initial-value: #303744; }
+@property --disc-1  { syntax: '<color>'; inherits: true; initial-value: #DCE5EF; }
+@property --disc-2  { syntax: '<color>'; inherits: true; initial-value: #E8E5E0; }
+@property --disc-3  { syntax: '<color>'; inherits: true; initial-value: #C9C6DA; }
+@property --glow    { syntax: '<color>'; inherits: true; initial-value: rgba(76, 101, 132, 0.4); }
+
+:root {
+  /* 기본 팔레트 (이미지가 없을 때) */
+  --ice: #DCE5EF;
+  --dusty: #A9BDD2;
+  --silver: #E8E5E0;
+  --lavender: #B7B4C9;
+  --midnight: #303744;
+  --white: #FFFFFF;
+
+  --ink-2: color-mix(in srgb, var(--ink) 64%, transparent);
+  --ink-3: color-mix(in srgb, var(--ink) 40%, transparent);
+  --line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --line-2: color-mix(in srgb, var(--ink) 22%, transparent);
+  --danger: #A0485A;
+  --ok: color-mix(in srgb, var(--accent) 85%, var(--ink));
+
+  --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  --font-latin: 'Cormorant Garamond', 'Noto Serif KR', serif;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --shadow-cover: 0 40px 70px -40px var(--glow), 0 18px 36px -22px rgba(30, 30, 40, 0.35), 0 2px 6px rgba(30, 30, 40, 0.06);
+  --shadow-soft: 0 20px 50px -28px rgba(30, 30, 40, 0.35);
+
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --mini-h: 68px;
+
+  transition:
+    --bg-base 1.6s ease, --bg-1 1.6s ease, --bg-2 1.6s ease, --bg-3 1.6s ease,
+    --accent 1.2s ease, --ink 1.2s ease, --glow 1.2s ease,
+    --disc-1 1.2s ease, --disc-2 1.2s ease, --disc-3 1.2s ease;
+}

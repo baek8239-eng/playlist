@@ -1,0 +1,422 @@
+/* ================= Header ================= */
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 0 8px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo__mark {
+  width: 20px; height: 20px; border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--bg-base) 0 12%, var(--accent) 13% 34%, transparent 35%),
+    conic-gradient(var(--disc-1), #fff, var(--disc-3), #fff, var(--disc-2), var(--disc-1));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 0 1px var(--line);
+}
+.logo__text { font-family: var(--font-latin); font-style: italic; font-size: 23px; letter-spacing: 0.01em; }
+.site-nav__link {
+  font-size: 13px; text-decoration: none; color: var(--ink-2);
+  padding: 8px 16px; border-radius: 999px; border: 1px solid transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.site-nav__link:hover, .site-nav__link[aria-current="page"] { color: var(--ink); background: rgba(255, 255, 255, 0.55); border-color: var(--line); }
+
+/* ================= Media / Placeholder ================= */
+.media { position: relative; overflow: hidden; background: color-mix(in srgb, var(--bg-1) 60%, #fff); }
+.media__layer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s var(--ease); }
+.media__layer.is-in { opacity: 1; }
+img.media__layer { object-fit: cover; }
+.placeholder { display: grid; place-items: center; background: linear-gradient(160deg, #fff 0%, var(--bg-1) 70%, var(--bg-3) 100%); }
+.placeholder__disc {
+  width: 34%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 10%, transparent 11%), conic-gradient(var(--disc-1), #fff, var(--disc-3), #fff, var(--disc-2), var(--disc-1));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  opacity: 0.7;
+}
+
+/* ================= CD (투명 + 앨범 색 물듦) ================= */
+.cd { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; }
+.cd__rotor {
+  position: absolute; inset: 0; border-radius: 50%;
+  animation: cd-spin 5.5s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.cd.is-spinning .cd__rotor { animation-play-state: running; }
+.cd--slow .cd__rotor { animation-duration: 18s; }
+@keyframes cd-spin { to { transform: rotate(360deg); } }
+.cd__grooves {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0 2px, rgba(255, 255, 255, 0.22) 2px 3px),
+    conic-gradient(from 30deg,
+      color-mix(in srgb, var(--disc-1) 78%, transparent),
+      rgba(255, 255, 255, 0.55),
+      color-mix(in srgb, var(--disc-3) 70%, transparent),
+      rgba(255, 255, 255, 0.4),
+      color-mix(in srgb, var(--disc-2) 80%, transparent),
+      rgba(255, 255, 255, 0.5),
+      color-mix(in srgb, var(--disc-1) 78%, transparent));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.95),
+    inset 0 0 40px rgba(255, 255, 255, 0.45),
+    0 24px 50px -30px var(--glow);
+}
+.cd__print { display: none; }
+.cd__label {
+  position: absolute; inset: 30%; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7), 0 0 0 4px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.cd__label .media { position: absolute; inset: 0; }
+.cd__label .placeholder__disc { display: none; }
+.cd__hub {
+  position: absolute; inset: 44%; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.cd__hole { position: absolute; inset: 48%; border-radius: 50%; background: var(--bg-base); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25); }
+.cd__shine {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background:
+    conic-gradient(from 215deg, transparent 0 6%, rgba(255,255,255,.7) 11%, transparent 18% 52%, rgba(255,255,255,.45) 58%, transparent 66%),
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 45%);
+  -webkit-mask: radial-gradient(circle, transparent 0 30%, #000 30.5%);
+  mask: radial-gradient(circle, transparent 0 30%, #000 30.5%);
+  mix-blend-mode: screen;
+}
+
+/* ================= Stage: 커버(위) + CD(뒤) ================= */
+.stage {
+  position: relative; display: block;
+  width: 100%; aspect-ratio: 1.786;
+  padding: 0; margin: 0; border: 0; background: none; color: inherit; text-align: inherit;
+}
+button.stage { cursor: pointer; }
+.stage__cover {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  width: 56%; height: 100%;
+  overflow: hidden; background: #fff;
+  box-shadow: var(--shadow-cover);
+  transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+}
+.stage__cover > .media, .stage__cover > .image-preview { position: absolute; inset: 0; }
+.stage__disc {
+  position: absolute; top: 1.8%; left: 1%; z-index: 1;
+  width: 54%;
+  transform: translateX(18%);
+  transition: transform 1.3s var(--ease);
+}
+.stage.is-out .stage__disc { transform: translateX(82%); }
+button.stage:hover .stage__cover { transform: translateY(-3px); }
+.cover-gloss {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(125deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 40%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.stage__hint {
+  position: absolute; left: 50%; top: 50%; z-index: 3;
+  width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.55); color: var(--ink);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; transform: scale(0.92);
+  transition: opacity 0.3s, transform 0.3s var(--ease);
+}
+button.stage:hover .stage__hint, button.stage:focus-visible .stage__hint { opacity: 1; transform: none; }
+
+/* ================= Album card ================= */
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 72px 56px; }
+.album-card { display: block; text-decoration: none; color: inherit; }
+.case { position: relative; aspect-ratio: 1.515; }
+.case__cover {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  width: 66%; height: 100%;
+  overflow: hidden; background: #fff; box-shadow: var(--shadow-cover);
+  transition: transform 0.6s var(--ease);
+}
+.case__cover > .media { position: absolute; inset: 0; }
+.case__disc {
+  position: absolute; top: 2.3%; left: 1%; z-index: 1; width: 63%;
+  transform: translateX(14%);
+  transition: transform 1s var(--ease);
+}
+.album-card:hover .case__cover, .album-card:focus-visible .case__cover { transform: translateY(-4px); }
+.album-card:hover .case__disc, .album-card:focus-visible .case__disc { transform: translateX(30%); }
+.album-card.is-playing .case__disc { transform: translateX(52%); }
+.album-card:focus-visible { outline-offset: 10px; }
+.album-card__meta { margin-top: 24px; width: 66%; }
+.album-card__title { font-family: var(--font-serif); font-size: 17px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.4; }
+.album-card__sub { margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.album-card.is-playing .album-card__sub::after { content: ' · 재생 중'; color: var(--accent); }
+
+/* ================= Empty state ================= */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 48px 24px 24px; }
+.empty__disc { width: 160px; margin-bottom: 28px; opacity: 0.9; }
+.empty__title { font-family: var(--font-serif); font-size: 19px; font-weight: 500; }
+.empty__text { margin-top: 8px; color: var(--ink-2); font-size: 14px; max-width: 340px; line-height: 1.8; }
+.empty__action { margin-top: 28px; }
+.empty--error .empty__title { color: var(--danger); }
+
+/* ================= Controls / Progress ================= */
+.controls { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.ctrl {
+  position: relative; display: grid; place-items: center;
+  border: 0; border-radius: 50%; cursor: pointer; color: var(--ink);
+  transition: transform 0.2s var(--ease), background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.ctrl:active { transform: scale(0.95); }
+.ctrl:disabled { opacity: 0.35; cursor: not-allowed; }
+.ctrl--play { width: 64px; height: 64px; background: var(--accent); color: #fff; box-shadow: 0 16px 30px -14px var(--glow); }
+.ctrl--play:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+.ctrl--play.is-loading::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 1.5px solid transparent; border-top-color: var(--accent);
+  animation: cd-spin 1s linear infinite;
+}
+.ctrl--repeat, .ctrl-spacer { width: 40px; height: 40px; }
+.ctrl--repeat { background: transparent; color: var(--ink-3); }
+.ctrl--repeat:hover { color: var(--ink); background: rgba(255, 255, 255, 0.5); }
+.ctrl--repeat.is-on { color: var(--accent); }
+.ctrl--repeat.is-on::after { content: ''; position: absolute; bottom: 2px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+.controls--mini { gap: 0; }
+.controls--mini .ctrl--play { width: 42px; height: 42px; box-shadow: 0 8px 18px -10px var(--glow); }
+
+.progress { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 12px; }
+.progress__time { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.progress__time--end { text-align: right; }
+.progress__range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 2px; margin: 12px 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(90deg, var(--accent) var(--p, 0%), var(--line-2) var(--p, 0%));
+}
+.progress__range:disabled { cursor: default; }
+.progress__range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+.progress__range:hover::-webkit-slider-thumb { transform: scale(1.2); }
+.progress__range:disabled::-webkit-slider-thumb { opacity: 0; }
+.progress__range::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
+
+/* ================= Player (앨범 페이지) ================= */
+.player { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.player__char { margin-top: 26px; font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.18em; color: var(--ink-2); }
+.player__msg { margin-top: 14px; max-width: 420px; font-size: 13px; color: var(--danger); }
+
+/* 장면이 깔린 화면 */
+.screen {
+  /* --ar: 가로/세로 비, --dh: CD 지름(화면 높이 대비), --dy: CD 중심 높이 */
+  --ar: 1.42; --dh: 0.9; --dy: 0.5;
+  /* --dx: CD 중심 가로 위치(0~1), --slide: 재생 중 빠져나오는 방향(1 오른쪽, -1 왼쪽), --deck-x: 재생 바 가운데 위치 */
+  --dx: 0; --slide: 1; --deck-x: 0.75;
+  position: relative; width: min(900px, 100%); aspect-ratio: var(--ar);
+  border-radius: 6px; overflow: hidden; isolation: isolate;
+  /* 왼쪽이 투명해질 때 비쳐 보이는 바탕: 앨범 색을 옅게 */
+  background: linear-gradient(to right, color-mix(in srgb, var(--disc-1) 45%, #fff), color-mix(in srgb, var(--disc-2) 25%, #fff));
+  box-shadow: var(--shadow-cover);
+}
+.screen__bg {
+  position: absolute; inset: 0; cursor: pointer;
+  /* CD가 있는 쪽은 장면이 살짝 투명해진다 (CD 위치에 맞춰 JS가 --fade 를 넣어 준다) */
+  --fade: linear-gradient(to right, rgba(0,0,0,.24) 0%, rgba(0,0,0,.42) 18%, rgba(0,0,0,.66) 38%, rgba(0,0,0,.88) 60%, #000 80%);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+.screen__bg > .media { position: absolute; inset: 0; transition: transform 1.6s var(--ease); }
+.screen__bg > .media img, .screen__bg > .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 유리 CD (기본: 왼쪽 가장자리에 반쯤 걸침, 끌어서 옮길 수 있음) */
+.screen__disc {
+  position: absolute; left: calc(var(--dx) * 100%); top: calc(var(--dy) * 100%); z-index: 1;
+  height: calc(var(--dh) * 100%); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  transition: transform 1.3s var(--ease), left 0.6s var(--ease);
+  cursor: grab; touch-action: pan-y;
+}
+.screen.is-playing .screen__disc { transform: translate(calc(-50% + var(--slide) * 10%), -50%); }
+.screen.is-dragging .screen__disc { cursor: grabbing; transition: transform 1.3s var(--ease); }
+.screen.is-dragging .screen__lens-img, .screen.is-dragging .deck { transition: none; }
+.screen__disc:focus-visible { outline: none; }
+.screen__disc:focus-visible .cd__grooves { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7), 0 0 0 3px rgba(255,255,255,.9); }
+.screen__disc .cd { position: relative; width: 100%; }
+/* CD 아래쪽으로 떨어지는 부드러운 그림자 */
+.screen__disc::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 3%; right: -1%; top: 5%; bottom: -1%;
+  border-radius: 50%;
+  background: rgba(8, 12, 22, 0.42);
+  transform: translate(1.5%, 2.5%);
+  filter: blur(9px);
+}
+/* 렌즈: CD 원 안에 장면을 흐리게. 위치를 화면과 정확히 맞춘다 */
+.screen__lens { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; opacity: 0.8; }
+.screen__lens-img {
+  position: absolute;
+  left: calc(50% - var(--dx) * var(--ar) / var(--dh) * 100%); top: calc(50% - var(--dy) / var(--dh) * 100%);
+  width: calc(var(--ar) / var(--dh) * 100%); height: calc(100% / var(--dh));
+  filter: blur(14px) brightness(1.08);
+  transition: transform 1.3s var(--ease), left 0.6s var(--ease);
+}
+.screen__lens-img img, .screen__lens-img video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 재생 중 CD가 10% 빠져나오면, 비치는 장면은 그만큼 반대로 */
+.screen.is-playing .screen__lens-img { transform: translateX(calc(-10% * var(--slide) * var(--dh) / var(--ar))); }
+
+/* 유리 CD: 흐린 렌즈 위에 결과 빛만 얹는다 */
+.cd--glass .cd__grooves {
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0 3px, rgba(255, 255, 255, 0.07) 3px 4px),
+    conic-gradient(from 20deg,
+      rgba(255,255,255,.26), rgba(255,255,255,.06) 14%, rgba(255,255,255,.32) 26%,
+      rgba(255,255,255,.08) 40%, color-mix(in srgb, var(--disc-2) 22%, rgba(255,255,255,.14)) 55%,
+      rgba(255,255,255,.30) 70%, rgba(255,255,255,.06) 84%, rgba(255,255,255,.26));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.7),
+    inset 0 0 70px rgba(255, 255, 255, 0.22),
+    0 22px 50px -20px rgba(0, 0, 0, 0.25);
+}
+/* CD 가운데: 커버 이미지 (이미지가 없을 때는 분위기 색) */
+.cd--glass .cd__label {
+  inset: 31%;
+  background:
+    var(--tone);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.25), inset 0 -10px 24px rgba(0, 0, 0, 0.12);
+}
+.cd__label .media img, .cd__label .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cd--glass .cd__label .media img, .cd--glass .cd__label .media video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  /* 가운데 이미지도 살짝 흐리게. 가장자리가 비어 보이지 않도록 조금 키운다 */
+  filter: blur(4px);
+  transform: scale(1.12);
+}
+.cd--glass .cd__hub { background: color-mix(in srgb, var(--tone) 35%, rgba(255, 255, 255, 0.45)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85); }
+.cd--glass .cd__hole { background: transparent; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); }
+.cd--glass .cd__shine { opacity: 0.7; }
+
+/* 아래쪽 작은 재생 바 (가로 3/4 지점 가운데) */
+.deck {
+  /* 재생 바 가운데가 --deck-x 지점에 (CD 위치에 맞춰 자동으로 옮겨짐, 기본 3/4) */
+  position: absolute; left: calc(var(--deck-x) * 100%); bottom: clamp(12px, 3%, 26px); z-index: 2;
+  transform: translateX(-50%);
+  width: clamp(196px, 30%, 268px);
+  display: grid; gap: 2px;
+  color: #fff; opacity: 0.74;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+  transition: opacity 0.4s var(--ease), left 0.5s var(--ease);
+}
+.deck:hover, .deck:focus-within, .screen.is-playing .deck:hover { opacity: 1; }
+.deck::before { /* 밝은 장면에서도 흰 선이 보이도록 아주 옅은 그늘 */
+  content: ""; position: absolute; inset: -40% -20% -30% -30%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(20, 24, 34, 0.30), transparent);
+}
+.deck .progress--bare { display: block; padding: 0 6px; }
+.deck .progress__range {
+  height: 1.5px; margin: 8px 0;
+  background: linear-gradient(to right, #fff var(--p, 0%), rgba(255, 255, 255, 0.55) var(--p, 0%));
+}
+.deck .progress__range::-webkit-slider-thumb { width: 11px; height: 11px; background: #fff; border: 0; box-shadow: none; }
+.deck .progress__range::-moz-range-thumb { width: 11px; height: 11px; background: #fff; border: 0; }
+.deck .progress__range:disabled::-webkit-slider-thumb { opacity: 1; }
+.deck__row { display: flex; align-items: center; justify-content: space-between; }
+.deck-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  border: 0; padding: 0; background: transparent; color: inherit; cursor: pointer;
+  transition: transform 0.2s var(--ease), opacity 0.2s, background 0.2s;
+}
+.deck-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.deck-btn:active { transform: scale(0.94); }
+.deck-btn:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.deck-btn--toggle { opacity: 0.6; }
+.deck-btn--toggle.is-on { opacity: 1; }
+.deck-btn--toggle.is-on::after { content: ""; position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.deck-btn--toggle { position: relative; }
+.deck-btn--play { width: 42px; height: 42px; box-shadow: inset 0 0 0 1.3px #fff; }
+.deck-btn--play:hover { background: rgba(255, 255, 255, 0.16); }
+.deck-btn--play.is-loading { animation: deck-pulse 1.2s ease-in-out infinite; }
+@keyframes deck-pulse { 50% { opacity: 0.55; } }
+.player.has-error .deck-btn--play { box-shadow: inset 0 0 0 1.3px var(--danger); }
+
+/* 만들기 화면: 가운데 장면 고르기 */
+.scene-pick { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.scene-pick__preview { position: relative; width: 128px; aspect-ratio: 1.42; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px var(--line-2, rgba(0,0,0,.1)); }
+.scene-pick__preview > .media { position: absolute; inset: 0; }
+.scene-pick__preview img, .scene-pick__preview video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scene-pick__empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); }
+.scene-pick__actions { display: flex; align-items: center; gap: 14px; }
+
+/* ================= Mini player ================= */
+.mini {
+  position: fixed; left: 50%; bottom: 18px; z-index: 60;
+  width: min(460px, calc(100% - 24px));
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-soft);
+  animation: mini-in 0.5s var(--ease);
+  overflow: hidden;
+}
+@keyframes mini-in { from { transform: translate(-50%, 16px); opacity: 0; } }
+.mini__link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.mini__visual { position: relative; flex: none; width: 66px; height: 44px; }
+.mini__art { position: absolute; left: 0; top: 0; width: 44px; height: 44px; z-index: 2; border-radius: 3px; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.4); }
+.mini__disc { position: absolute; left: 22px; top: 2px; width: 40px; z-index: 1; }
+.mini__meta { min-width: 0; display: grid; }
+.mini__title { font-family: var(--font-serif); font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini__sub { font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini.has-error .mini__sub { color: var(--danger); }
+.mini__bar { position: absolute; left: 28px; right: 28px; bottom: 0; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.mini__fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s linear; }
+
+/* ================= Modal / Toast ================= */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  animation: fade-in 0.25s;
+}
+.modal {
+  width: min(380px, 100%); padding: 28px; border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--bg-base) 70%, #fff); border: 1px solid #fff;
+  box-shadow: var(--shadow-soft);
+  animation: pop-in 0.3s var(--ease);
+}
+.modal__title { font-family: var(--font-serif); font-size: 17px; font-weight: 500; line-height: 1.5; }
+.modal__text { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.modal__actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 24px; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+#toast-root {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 250;
+  display: grid; gap: 8px; justify-items: center; pointer-events: none;
+}
+body.has-mini #toast-root { bottom: calc(var(--mini-h) + 40px); }
+.toast {
+  padding: 10px 20px; border-radius: 999px; background: var(--ink); color: #fff;
+  font-size: 13.5px; box-shadow: var(--shadow-soft);
+  opacity: 0; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s var(--ease);
+}
+.toast.is-in { opacity: 1; transform: none; }
+.toast--error { background: var(--danger); }
+
+/* ================= Uploader ================= */
+.uploader { display: grid; gap: 12px; }
+.uploader__drop { cursor: pointer; outline: 1.5px dashed transparent; outline-offset: -10px; transition: outline-color 0.2s, transform 0.6s var(--ease); }
+.uploader__drop:hover { outline-color: rgba(255, 255, 255, 0.9); }
+.uploader__drop.is-drag { outline-color: var(--accent); }
+.uploader.is-busy .uploader__drop { opacity: 0.6; }
+.image-preview { position: absolute; inset: 0; }
+.image-preview > .media { position: absolute; inset: 0; }
+.image-preview__empty {
+  position: absolute; inset: 0; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 24px; text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.6);
+}
+.image-preview.is-empty .image-preview__empty { display: flex; }
+.uploader__actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
+.uploader__hint { margin-top: -4px; }
+
+.source-info { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; min-height: 20px; }
+.source-info > span { display: inline-flex; align-items: center; gap: 6px; }
+.source-info__ok { color: var(--ok); }
+.source-info__hint { color: var(--ink-3); }
+.source-info__bad { color: var(--danger); }

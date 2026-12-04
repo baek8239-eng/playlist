@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="좋아하는 캐릭터를 위한 나만의 CD 앨범을 만들고 재생하는 음악 플레이어">
+<title>DEAR, MUSIC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,300;1,400&family=Noto+Serif+KR:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<a class="skip-link" href="#view">본문으로 건너뛰기</a>
+<header id="header"></header>
+<main id="view" tabindex="-1"></main>
+<div id="mini-player-root"></div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<div id="yt-host" aria-hidden="true"></div>
+<script>
+  // index.html 파일을 직접 열면(file://) 브라우저가 앱 실행을 막는다 → 안내 표시
+  if (location.protocol === 'file:') {
+    document.getElementById('view').innerHTML =
+      '<div style="max-width:460px;margin:120px auto;padding:32px;text-align:center;background:#fff;border-radius:20px;box-shadow:0 20px 40px -20px rgba(48,55,68,.3);font-family:system-ui,sans-serif;color:#303744;line-height:1.7">' +
+      '<p style="font:500 13px monospace;letter-spacing:.2em;margin:0 0 14px">DEAR, MUSIC</p>' +
+      '<p style="font-size:17px;font-weight:600;margin:0 0 8px">이 파일은 바로 열 수 없어요</p>' +
+      '<p style="margin:0;color:#6b7280;font-size:14px">폴더 안의 <b>실행.bat</b> 을 더블클릭해 주세요.<br>브라우저가 자동으로 열려요.</p></div>';
+  }
+</script>
+<noscript><p style="padding:40px;text-align:center">DEAR, MUSIC은 JavaScript가 필요해요.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
