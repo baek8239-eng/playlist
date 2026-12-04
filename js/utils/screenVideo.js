@@ -2,7 +2,7 @@
 // 화면에 보이는 모습을 캔버스에 다시 그려서 MediaRecorder로 녹화한다.
 //  - 비율은 기기와 상관없이 항상 화면과 같은 1.42 : 1 (1420 × 1000)
 //  - CD가 정확히 두 바퀴 돌고 끝나서, 반복 재생해도 이어진다
-//  - 소리는 넣지 않는다 (YouTube 소리는 브라우저가 녹음할 수 없음)
+//  - 소리: audio(videoAudio.js 가 만든 소리 트랙)를 주면 함께 녹음한다
 import { resolveMediaWithType } from '../store/mediaStore.js';
 import { clampDiscX, slideDir, fadeStops } from './discLayout.js';
 
@@ -12,6 +12,7 @@ const FPS = 30;
 const TURN_SEC = 5.5;          // 화면의 CD 회전 속도와 같게
 const TURNS = 2;
 const TOTAL = Math.round(TURN_SEC * TURNS * FPS);
+export const VIDEO_SECONDS = TURN_SEC * TURNS;
 
 // 화면 CSS와 같은 배치 (--dh: 0.9). CD 가로 위치는 앨범의 discX, 재생 중처럼 안쪽으로 10% 빠져나온 모습
 const D = VIDEO_H * 0.9;
@@ -20,8 +21,10 @@ const CY = VIDEO_H / 2;
 let CX = D * 0.1;
 let DISC_X = 0;
 
-function pickType() {
-  const types = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+function pickType(withAudio = false) {
+  const types = withAudio
+    ? ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm']
+    : ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   return types.find(t => window.MediaRecorder?.isTypeSupported?.(t)) || '';
 }
 
@@ -221,9 +224,10 @@ function paintFrame(ctx, k, layers, discSrc, colors) {
 }
 
 // album: 앨범 데이터, colors: { disc1, disc2, tone } (화면의 CSS 변수 값)
+// audio: { track, start(), stop() } | null  — 있으면 소리도 함께 녹음
 // onProgress(0~1) 로 진행률을 알려 준다. 결과: { blob, ext }
-export async function recordScreenVideo({ album, colors, onProgress }) {
-  const type = pickType();
+export async function recordScreenVideo({ album, colors, audio = null, onProgress }) {
+  const type = pickType(!!audio);
   if (!type) throw new Error('이 브라우저는 영상 저장을 지원하지 않아요. 크롬이나 엣지에서 시도해 주세요.');
 
   DISC_X = clampDiscX(album.discX);
@@ -241,11 +245,13 @@ export async function recordScreenVideo({ album, colors, onProgress }) {
 
   const stream = out.captureStream(0);
   const track = stream.getVideoTracks()[0];
-  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8_000_000 });
+  if (audio?.track) stream.addTrack(audio.track);
+  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 192_000 });
   const chunks = [];
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   const done = new Promise(res => { rec.onstop = res; });
   rec.start();
+  audio?.start();
 
   // 프레임마다 정확한 각도로 그려서 한 장씩 넘긴다 (실제 시간 속도로 녹화됨)
   const t0 = performance.now();
@@ -259,6 +265,7 @@ export async function recordScreenVideo({ album, colors, onProgress }) {
   rec.stop();
   await done;
   track.stop();
+  audio?.stop();
   if (discSrc?.video) discSrc.el.pause();
   if (cover?.video) cover.el.pause();
   onProgress?.(1);

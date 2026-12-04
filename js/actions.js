@@ -13,15 +13,31 @@ export async function downloadScreenVideo(album, screenEl, btn) {
   const label = btn?.querySelector(".text-btn__label");
   const prevText = label?.textContent;
   try {
-    const { recordScreenVideo, canRecordVideo } = await import("./utils/screenVideo.js");
+    const [{ recordScreenVideo, canRecordVideo, VIDEO_SECONDS }, { prepareVideoAudio, audioKind }] =
+      await Promise.all([import("./utils/screenVideo.js"), import("./utils/videoAudio.js")]);
     if (!canRecordVideo()) { toast("이 브라우저는 영상 저장을 지원하지 않아요. 크롬이나 엣지에서 시도해 주세요.", "error"); return; }
+
+    // YouTube 노래는 탭 소리를 녹음해야 해서 먼저 안내한다
+    if (audioKind(album) === "youtube") {
+      const ok = await confirmModal({
+        title: "소리도 함께 저장할까요?",
+        message: "YouTube 소리는 브라우저의 탭 공유로 녹음해요. 다음 창에서 '이 탭'을 고르고 '탭 오디오도 공유'를 켠 뒤 공유를 눌러 주세요. 노래가 지금 위치부터 재생되며 11초 동안 녹음돼요.",
+        confirmLabel: "소리와 함께 저장", cancelLabel: "소리 없이 저장",
+      });
+      if (!ok) album = { ...album, tracks: [] }; // 소리 없이
+    }
     if (btn) { btn.dataset.busy = "1"; btn.setAttribute("aria-busy", "true"); }
     const cs = getComputedStyle(screenEl);
     const v = n => cs.getPropertyValue(n).trim();
     const colors = { disc1: v("--disc-1") || "#dce5ef", disc2: v("--disc-2") || "#e8e5e0", tone: v("--tone") || "#a9bdd2" };
-    toast("영상을 만들고 있어요. 10초쯤 걸려요.");
+    // 소리 준비 (실패하면 소리 없이 계속)
+    let audio = null, audioNote = "";
+    try { audio = await prepareVideoAudio(album, VIDEO_SECONDS); }
+    catch (err) { audioNote = err.message; }
+
+    toast(audio ? "소리와 함께 영상을 만들고 있어요. 11초쯤 걸려요." : "영상을 만들고 있어요. 11초쯤 걸려요.");
     const { blob, ext } = await recordScreenVideo({
-      album, colors,
+      album, colors, audio,
       onProgress: p => { if (label) label.textContent = `영상 만드는 중 ${Math.round(p * 100)}%`; },
     });
     const url = URL.createObjectURL(blob);
@@ -32,7 +48,8 @@ export async function downloadScreenVideo(album, screenEl, btn) {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    toast("영상을 저장했어요.");
+    if (audioNote) toast(audioNote, "error");
+    else toast(audio ? "소리와 함께 영상을 저장했어요." : "영상을 저장했어요.");
   } catch (e) {
     console.error(e);
     toast(e?.message?.includes("브라우저") ? e.message : "영상을 저장하지 못했어요.", "error");
